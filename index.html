@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year Sowmya Vadhina! ✨</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --decent-yellow: #fddb3a; /* Brighter Decent Yellow */
+  --glow-yellow: rgba(253, 219, 58, 0.6);
+  --bg-dark: #0f0f0f;
+}
+
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: 'Lato', sans-serif;
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+
+.star {
+  position: fixed; width: 2px; height: 2px;
+  background: var(--decent-yellow); border-radius: 50%;
+  opacity: 0.4; pointer-events: none;
+}
+
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 10; padding: 20px; text-align: center;
+}
+.hidden { opacity: 0; pointer-events: none; transform: scale(1.1); }
+
+h2.frame-heading {
+  font-family: 'Playfair Display', serif;
+  color: var(--decent-yellow); margin-bottom: 30px; font-weight: 700;
+  text-shadow: 0 0 15px var(--glow-yellow); /* Glowing Heading */
+}
+
+/* --- STAGE 1: TIMER --- */
+.timer-box {
+  width: 180px; height: 180px; background: rgba(255, 255, 255, 0.02);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; border: 1px solid var(--glow-yellow);
+}
+svg { transform: rotate(-90deg); }
+#progress-bar { 
+  stroke: var(--decent-yellow); stroke-width: 6; 
+  stroke-dasharray: 502; 
+  stroke-dashoffset: 502; 
+  transition: 2.5s linear; 
+  filter: drop-shadow(0 0 12px var(--decent-yellow)); /* Glowing Progress Bar */
+}
+.timer-box span { position: absolute; color: white; font-weight: 700; letter-spacing: 2px; }
+
+/* --- STAGE 2: WISH CARDS --- */
+.search-container { position: relative; width: 350px; height: 350px; display: flex; justify-content: center; align-items: center; }
+.gift-img { 
+    width: 170px; border-radius: 25px; 
+    box-shadow: 0 0 40px var(--glow-yellow); 
+    cursor: pointer;
+}
+
+.wish-card {
+  position: absolute; width: 280px; height: 120px;
+  background: rgba(30, 30, 30, 0.95); backdrop-filter: blur(10px);
+  border: 2px solid var(--decent-yellow); border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; color: #fff; cursor: pointer; transition: 0.4s;
+  box-shadow: 0 0 15px var(--glow-yellow); /* Glowing Cards */
+}
+.wish-card.exit { transform: scale(0) rotate(20deg); opacity: 0; pointer-events: none; }
+
+/* --- STAGE 3: PHOTO STACK --- */
+.stack { position: relative; width: 300px; height: 420px; }
+.img-card {
+  position: absolute; inset: 0; background: #000;
+  border-radius: 15px; padding: 10px; border: 1px solid #333;
+  cursor: pointer; transition: 0.6s ease;
+}
+.img-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.img-card.swipe { transform: translate(-150%, 10%) rotate(-15deg); opacity: 0; pointer-events: none; }
+
+/* --- TRANSITION --- */
+#transition-line { display: none; z-index: 100; }
+#transition-line h2 { font-family: 'Playfair Display', serif; color: var(--decent-yellow); font-style: italic; text-shadow: 0 0 10px var(--glow-yellow); }
+
+/* --- STAGE 4: FINAL --- */
+#final { background: var(--bg-dark); display: none; }
+@keyframes finalGlow {
+  from { text-shadow: 0 0 10px var(--decent-yellow); }
+  to { text-shadow: 0 0 25px var(--decent-yellow), 0 0 40px #fff; }
+}
+.letter h1 { 
+  font-family: 'Playfair Display', serif; font-size: 2.5rem; 
+  color: var(--decent-yellow); animation: finalGlow 1.5s infinite alternate;
+}
+.letter p { color: #f0f0f0; font-size: 1.1rem; max-width: 500px; margin-top: 20px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div id="stage1" class="screen">
+  <h2 class="frame-heading">Vadhina, ready for your 2026 surprise? <br>Tap to open! 🌼</h2>
+  <div class="timer-box" onclick="runTimer()">
+    <svg width="180" height="180"><circle cx="90" cy="90" r="80" stroke="#222" fill="none"/><circle id="progress-bar" cx="90" cy="90" r="80" fill="none"/></svg>
+    <span>OPEN IT</span>
+  </div>
+</div>
+
+<div id="stage2" class="screen hidden">
+  <h2 class="frame-heading">Swipe away the wishes to see the gift! 💛</h2>
+  <div class="search-container">
+    <img src="gift.webp" class="gift-img" id="mainGift" onclick="openGift()">
+    <div class="wish-card" style="top: -10%; z-index: 5;" onclick="removeWish(this)">☕ Late Night Chitchats</div>
+    <div class="wish-card" style="top: 15%; z-index: 4;" onclick="removeWish(this)">✨ Best Company</div>
+    <div class="wish-card" style="top: 70%; z-index: 3;" onclick="removeWish(this)">🏡 Family Bonding</div>
+    <div class="wish-card" style="top: 45%; z-index: 2;" onclick="removeWish(this)">🥂 Beautiful Memories</div>
+  </div>
+</div>
+
+<div id="stage3" class="screen hidden">
+  <h2 class="frame-heading">Moments to Cherish Forever</h2>
+  <div class="stack">
+    <div id="pic3" class="img-card" style="transform: rotate(-8deg); z-index: 1; display: none;"><img src="pic3.jpeg"></div>
+    <div id="pic2" class="img-card" style="transform: rotate(6deg); z-index: 2;"><img src="pic2.jpeg"></div>
+    <div id="pic1" class="img-card" style="transform: rotate(-3deg); z-index: 3;"><img src="pic1.jpeg"></div>
+  </div>
+</div>
+
+<div id="transition-line" class="screen">
+  <h2>"Spending this week with you was the best part of my 2025."</h2>
+</div>
+
+<div id="final" class="screen">
+  <div class="letter">
+    <h1>HAPPY 2026, VADHINA! ✨</h1>
+    <p>Sowmya Vadhina, thank you for making this year-end so special. I enjoyed our time together so much—the late-night chitchats, the laughter, and just your presence made me feel so happy. I am already missing your company a lot!</p>
+    <p>I hope 2026 brings you as much joy as you gave me this past week. Can't wait for us to hang out again soon!</p>
+    <br>
+    <h1 style="font-size: 1.8rem;">Love You Always! 💛</h1>
+    <p style="font-weight: 700; font-size: 1.4rem; color: var(--decent-yellow); margin-top: 20px;">Your Favorite Person ❤️</p>
+  </div>
+</div>
+
+<script>
+// Background Stars
+for (let i = 0; i < 60; i++) {
+  let star = document.createElement('div');
+  star.className = 'star';
+  star.style.top = Math.random() * 100 + 'vh';
+  star.style.left = Math.random() * 100 + 'vw';
+  document.body.appendChild(star);
+}
+
+function runTimer() {
+  document.getElementById('progress-bar').style.strokeDashoffset = 0;
+  setTimeout(() => {
+    document.getElementById('stage1').classList.add('hidden');
+    document.getElementById('stage2').classList.remove('hidden');
+  }, 2600);
+}
+
+let removedCount = 0;
+function removeWish(el) {
+  el.classList.add('exit');
+  removedCount++;
+}
+
+function openGift() {
+  if (removedCount < 4) return alert("Swipe all 4 wishes first, Vadhina! 💛");
+  
+  confetti({ particleCount: 200, spread: 100, colors: ['#fddb3a', '#ffffff'] });
+
+  setTimeout(() => {
+    document.getElementById('stage2').classList.add('hidden');
+    document.getElementById('stage3').classList.remove('hidden');
+  }, 600);
+}
+
+let photosSwiped = 0;
+const cards = [document.getElementById('pic1'), document.getElementById('pic2'), document.getElementById('pic3')];
+
+cards.forEach((card) => {
+  card.onclick = () => {
+    card.classList.add('swipe');
+    photosSwiped++;
+
+    if (photosSwiped === 2) {
+      setTimeout(() => {
+        document.getElementById('stage3').classList.add('hidden');
+        document.getElementById('transition-line').style.display = 'flex';
+        setTimeout(() => {
+          document.getElementById('transition-line').style.display = 'none';
+          document.getElementById('pic3').style.display = 'block';
+          document.getElementById('stage3').classList.remove('hidden');
+        }, 2500);
+      }, 600);
+    }
+
+    if (photosSwiped === 3) {
+      setTimeout(() => {
+        document.getElementById('stage3').classList.add('hidden');
+        confetti({ particleCount: 300, spread: 150 }); 
+        document.getElementById('final').style.display = 'flex';
+      }, 700);
+    }
+  };
+});
+</script>
+</body>
+</html>
